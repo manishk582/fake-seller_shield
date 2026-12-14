@@ -1,0 +1,15 @@
+{
+  "weights": {
+    "quality": 0.25,
+    "wrong": 0.20,
+    "returns": 0.15,
+    "sentiment": 0.18,
+    "verified": 0.12,
+    "profile": 0.20,
+    "demand": 0.08
+  },
+  "thresholds": {
+    "rating_high": 3.9,
+    "rating_mid": 3.5
+  }
+}

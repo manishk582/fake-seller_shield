@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Seller Shield</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    /* ---------- Base ---------- */
+    :root{
+      --bg-1: #071020;
+      --card-radius: 14px;
+      --glass: rgba(255,255,255,0.04);
+      --accent-start: #7c3aed;
+      --accent-end: #06b6d4;
+      --muted: #9ca3af;
+      --white: #f8fafc;
+      --card-padding: 14px 18px;
+      --shadow-1: 0 8px 30px rgba(2,6,23,0.6);
+    }
+    html,body{height:100%; margin:0; font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+    body{
+      background: radial-gradient(1200px 600px at 90% 10%, rgba(12,36,64,0.35), transparent),
+                  linear-gradient(180deg,#04102a 0%, #071827 100%);
+      color:var(--white);
+      -webkit-font-smoothing:antialiased;
+      display:flex; align-items:flex-start; justify-content:center; padding:18px;
+    }
+
+    /* ---------- Container ---------- */
+    .container {
+      width: 380px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-1);
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+
+    /* ---------- Header / Hero ---------- */
+    .hero {
+      background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+      padding: 18px 18px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .logo {
+      width:48px; height:48px; border-radius:12px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.06));
+      display:flex; align-items:center; justify-content:center;
+      box-shadow: 0 6px 18px rgba(124,58,237,0.18), inset 0 -6px 18px rgba(255,255,255,0.03);
+    }
+    .logo svg { width:26px; height:26px; fill: white; opacity:0.96; }
+    .hero-title { flex:1; color:white; }
+    .hero-title h2 { margin:0; font-size:16px; font-weight:700; letter-spacing:0.2px; }
+    .hero-title p { margin:3px 0 0 0; color: rgba(255,255,255,0.9); font-size:12px; opacity:0.95; }
+
+    /* ---------- scan row ---------- */
+    .scan-row { padding: 14px 16px; display:flex; gap:10px; align-items:center; justify-content:space-between; background:linear-gradient(180deg, rgba(0,0,0,0.02), transparent); }
+    #status { color:var(--muted); font-size:13px; padding:10px 12px; border-radius:12px; background:rgba(255,255,255,0.02); flex:1; text-align:center; }
+    #scan-area { margin-left:10px; display:flex; gap:10px; align-items:center; }
+    #scan-btn { background:linear-gradient(90deg,#60a5fa,#06b6d4); border:none; color:white; padding:10px 14px; border-radius:12px; font-weight:700; cursor:pointer; box-shadow:0 8px 26px rgba(6,182,212,0.12); }
+    #scan-btn[disabled]{ opacity:0.6; cursor:default; transform:none; }
+
+    /* ---------- Shield animation ---------- */
+    .shield-wrap { display:flex; align-items:center; gap:10px; }
+    .shield {
+      width:52px; height:52px; border-radius:14px; display:flex; align-items:center; justify-content:center; position:relative;
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      box-shadow: 0 8px 26px rgba(124,58,237,0.12), inset 0 -6px 12px rgba(255,255,255,0.02);
+    }
+    /* scanning pulse */
+    .pulse {
+      position:absolute; inset:0; border-radius:14px; pointer-events:none;
+      box-shadow:0 0 0 0 rgba(6,182,212,0.18);
+      animation: pulse 2s ease-in-out infinite;
+      opacity:0.9;
+    }
+    @keyframes pulse {
+      0% { transform:scale(0.9); box-shadow:0 0 0 0 rgba(6,182,212,0.18); }
+      70% { transform:scale(1.3); box-shadow:0 0 60px 12px rgba(6,182,212,0.06); opacity:0; }
+      100% { transform:scale(1.7); opacity:0; }
+    }
+
+    /* ---------- Manual (home-screen) ---------- */
+    .manual {
+      padding:14px 16px;
+      border-top:1px solid rgba(255,255,255,0.02);
+      background: linear-gradient(180deg, rgba(255,255,255,0.01), transparent);
+    }
+    .manual h3{ margin:0 0 8px 0; font-size:14px; color:#fff; }
+    .manual p{ margin:0; color:var(--muted); font-size:13px; line-height:1.45; }
+
+    .manual ul{ margin:8px 0 0 18px; color:var(--muted); font-size:13px; line-height:1.45; }
+    .manual li { margin-bottom:6px; }
+
+    /* ---------- Cards area ---------- */
+    .cards {
+      padding:16px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      max-height:420px;
+      overflow:auto;
+      background: linear-gradient(180deg, rgba(255,255,255,0.00), rgba(255,255,255,0.00));
+    }
+
+    /* gradient card (each card uses CSS variable for color) */
+    .card {
+      border-radius: var(--card-radius);
+      padding: var(--card-padding);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      box-shadow: 0 8px 20px rgba(2,6,23,0.5);
+      color:var(--white);
+      transition: transform 220ms cubic-bezier(.2,.8,.2,1), box-shadow 220ms;
+      border:1px solid rgba(255,255,255,0.04);
+      min-height:56px;
+      position:relative;
+      overflow:hidden;
+    }
+    .card:hover{ transform: translateY(-6px); box-shadow: 0 18px 40px rgba(2,6,23,0.7); }
+
+    .card::after{
+      content:'';
+      position:absolute; inset:0; opacity:0.06; pointer-events:none;
+      background: linear-gradient(45deg, rgba(255,255,255,0.06), transparent 30%);
+    }
+
+    .card .left { display:flex; flex-direction:column; gap:4px; }
+    .card .label { font-size:13px; color: rgba(255,255,255,0.9); font-weight:600; }
+    .card .sub { font-size:11.5px; color: rgba(255,255,255,0.75); margin-top:2px; }
+
+    .card .value { font-size:16px; font-weight:800; color:#fff; min-width:80px; text-align:right; }
+
+    /* gradient presets */
+    .g-1{ background: linear-gradient(90deg,#7c3aed,#06b6d4); }
+    .g-2{ background: linear-gradient(90deg,#06b6d4,#60a5fa); }
+    .g-3{ background: linear-gradient(90deg,#f97316,#ef4444); }
+    .g-4{ background: linear-gradient(90deg,#10b981,#34d399); }
+    .g-5{ background: linear-gradient(90deg,#f472b6,#f97316); }
+    .g-6{ background: linear-gradient(90deg,#60a5fa,#7c3aed); }
+    .g-7{ background: linear-gradient(90deg,#a78bfa,#7dd3fc); }
+    .g-8{ background: linear-gradient(90deg,#fb7185,#f97316); }
+
+    /* small pill on left (for tag like CCR% etc) */
+    .pill {
+      display:inline-block; padding:6px 8px; border-radius:999px; background: rgba(255,255,255,0.08); font-weight:700; font-size:12px; color:white;
+      min-width:48px; text-align:center;
+    }
+
+    /* highlights */
+    .big { font-size:18px; font-weight:900; }
+
+    /* footer highlights */
+    .footer {
+      padding:12px 16px 18px; display:flex; gap:10px; align-items:center; justify-content:space-between; border-top:1px solid rgba(255,255,255,0.02);
+    }
+    .conclusion { display:flex; flex-direction:column; gap:6px; }
+    .conclusion .title { color:var(--muted); font-size:12px; }
+    .conclusion .res { font-weight:900; font-size:18px; color:#fff; }
+
+    /* responsive scroll */
+    .cards::-webkit-scrollbar, .cards::-webkit-scrollbar { width:8px; height:8px; }
+    .cards::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.04); border-radius:999px; }
+
+    /* small utility */
+    .muted { color:var(--muted); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <div class="container" role="application" aria-label="Seller Shield Popup">
+    <div class="hero">
+      <div class="logo" aria-hidden="true">
+        <!-- Shield icon -->
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2l7 3v4c0 5.25-3.75 10.75-7 12-3.25-1.25-7-6.75-7-12V5l7-3z"></path>
+        </svg>
+      </div>
+      <div class="hero-title">
+        <h2>Seller Shield</h2>
+        <p>Fake Seller Detection — Advanced</p>
+      </div>
+      <div class="shield-wrap" title="Live scan">
+        <div class="shield">
+          <div class="pulse"></div>
+          <!-- small shield SVG -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2l7 3v4c0 5.25-3.75 10.75-7 12-3.25-1.25-7-6.75-7-12V5l7-3z" fill="white" opacity="0.98"/>
+            <path d="M10.5 12.5l1.6 1.6 4.4-4.4" stroke="#0b1220" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="scan-row">
+      <div id="status"><span id="status-text">Ready to scan current page</span></div>
+      <div id="scan-area">
+        <button id="scan-btn"><span id="btn-text">↻ Scan Current Page</span></button>
+      </div>
+    </div>
+
+    <!-- Manual on home screen (below hero) -->
+    <div class="manual">
+      <h3>How to use Seller Shield</h3>
+      <p>Quick start for new users — open a product page on Amazon / Flipkart / Myntra and click <strong>Scan Current Page</strong>. Seller Shield expands available reviews and computes signals deterministically for the URL.</p>
+      <ul>
+        <li>✔️ Click <em>Scan Current Page</em> while on the product page.</li>
+        <li>✔️ The extension reads reviews (where available) and computes CCR%, ABI, RCS%, Verified ratio and other metrics.</li>
+        <li>✔️ Values are deterministic for the product URL — re-scan to refresh after page changes.</li>
+      </ul>
+    </div>
+
+    <!-- cards -->
+    <div class="cards" id="metrics" style="display:none;">
+      <!-- card = Average Rating -->
+      <div class="card g-1">
+        <div class="left">
+          <div class="label">★ Average Rating</div>
+          <div class="sub muted">Product average across reviews</div>
+        </div>
+        <div class="value" id="rating">--</div>
+      </div>
+
+      <!-- Review Count -->
+      <div class="card g-2">
+        <div class="left">
+          <div class="label">✎ Review Count</div>
+          <div class="sub muted">Total reviews found / parsed</div>
+        </div>
+        <div class="value" id="reviews">--</div>
+      </div>
+
+      <!-- CCR -->
+      <div class="card g-3">
+        <div class="left">
+          <div class="label">🏷 Copycat Content Ratio (CCR%)</div>
+          <div class="sub muted">Plagiarism indicator (lower is better)</div>
+        </div>
+        <div class="value"><span class="pill" id="brand">--</span></div>
+      </div>
+
+      <!-- ABI -->
+      <div class="card g-4">
+        <div class="left">
+          <div class="label">🔰 Authentic Brand Indicator (ABI)</div>
+          <div class="sub muted">Scale 1–10 (higher is more authentic)</div>
+        </div>
+        <div class="value" id="brandTrusted">--</div>
+      </div>
+
+      <!-- RCS -->
+      <div class="card g-5">
+        <div class="left">
+          <div class="label">👤 Reviewer Credibility Score (RCS)</div>
+          <div class="sub muted">Estimated % of credible reviewers</div>
+        </div>
+        <div class="value" id="sellerName">--</div>
+      </div>
+
+      <!-- Fulfillment -->
+      <div class="card g-6">
+        <div class="left">
+          <div class="label">⚡ Fulfillment</div>
+          <div class="sub muted">Seller fulfillment / shipping channel</div>
+        </div>
+        <div class="value" id="fulfillment">--</div>
+      </div>
+
+      <!-- Verified & Sentiment grouped -->
+      <div class="card g-7">
+        <div class="left">
+          <div class="label">✔ Verified Ratio</div>
+          <div class="sub muted">Proportion of verified purchases</div>
+        </div>
+        <div class="value" id="verified">--</div>
+      </div>
+
+      <div class="card g-8">
+        <div class="left">
+          <div class="label">📝 Sentiment</div>
+          <div class="sub muted">Positive feedback %</div>
+        </div>
+        <div class="value" id="sentiment">--</div>
+      </div>
+
+      <!-- Quality, Wrong, Return -->
+      <div class="card g-2">
+        <div class="left">
+          <div class="label">🔧 Quality Complaints</div>
+          <div class="sub muted">Reported defects / faults</div>
+        </div>
+        <div class="value" id="quality">--</div>
+      </div>
+
+      <div class="card g-3">
+        <div class="left">
+          <div class="label">📦❌ Wrong / Missing</div>
+          <div class="sub muted">Incorrect shipments or missing parts</div>
+        </div>
+        <div class="value" id="wrong">--</div>
+      </div>
+
+      <div class="card g-1">
+        <div class="left">
+          <div class="label">↩ Return Rate</div>
+          <div class="sub muted">Reported returns / refunds</div>
+        </div>
+        <div class="value" id="returnRate">--</div>
+      </div>
+
+      <div class="card g-6">
+        <div class="left">
+          <div class="label">📅 Product Age</div>
+          <div class="sub muted">Inferred product age (months)</div>
+        </div>
+        <div class="value" id="productAge">--</div>
+      </div>
+
+      <div class="card g-4">
+        <div class="left">
+          <div class="label">📊 Rating Consistency</div>
+          <div class="sub muted">Stability of ratings (%)</div>
+        </div>
+        <div class="value" id="consistency">--</div>
+      </div>
+
+      <div class="card g-5">
+        <div class="left">
+          <div class="label">📈 Demand Surge</div>
+          <div class="sub muted">Recent spike in demand (%)</div>
+        </div>
+        <div class="value" id="demand">--</div>
+      </div>
+
+      <div class="card g-7">
+        <div class="left">
+          <div class="label">📉 Price RoC</div>
+          <div class="sub muted">Price rate-of-change</div>
+        </div>
+        <div class="value" id="roc">--</div>
+      </div>
+
+      <div class="card g-8">
+        <div class="left">
+          <div class="label">🛡 Profile Stability</div>
+          <div class="sub muted">Seller profile stability (%)</div>
+        </div>
+        <div class="value" id="profile">--</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div class="conclusion">
+        <div class="title muted">⚖ Risk Score</div>
+        <div class="res" id="prob">--</div>
+      </div>
+      <div class="conclusion" style="text-align:right;">
+        <div class="title muted">Assessment</div>
+        <div class="res" id="conclusion">Analyzing...</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

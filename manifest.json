@@ -1,0 +1,67 @@
+{
+  "manifest_version": 3,
+  "name": "Fake Seller Detector",
+  "version": "1.0",
+  "description": "Flags suspicious sellers on Amazon, Flipkart, and Myntra.",
+
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "tabs",
+    "storage"
+  ],
+
+  "host_permissions": [
+    "https://*.amazon.in/*",
+    "https://*.amazon.com/*",
+    "https://*.amazon.co.uk/*",
+    "https://*.amazon.ae/*",
+    "https://*.amazon.de/*",
+
+    "https://www.flipkart.com/*",
+    "https://www.myntra.com/*"
+  ],
+
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.amazon.in/*",
+        "https://*.amazon.com/*",
+        "https://*.amazon.co.uk/*",
+        "https://*.amazon.ae/*",
+        "https://*.amazon.de/*",
+
+        "https://www.flipkart.com/*",
+        "https://www.myntra.com/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_end"
+    }
+  ],
+
+  "action": {
+    "default_popup": "popup.html"
+  },
+
+  "web_accessible_resources": [
+    {
+      "resources": ["model.json"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
